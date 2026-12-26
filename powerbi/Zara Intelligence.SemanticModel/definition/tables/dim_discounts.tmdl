@@ -1,0 +1,81 @@
+table dim_discounts
+	lineageTag: 18d9b8f4-aa4e-47bd-a2cd-80c1b73e15c4
+
+	column discount_id
+		dataType: string
+		lineageTag: a0f75d35-980d-41c5-955c-8917dd4c958a
+		summarizeBy: none
+		sourceColumn: discount_id
+
+	column campaign_name
+		dataType: string
+		lineageTag: 024e5b18-e2e2-4d85-95f3-aa92b420cde1
+		summarizeBy: none
+		sourceColumn: campaign_name
+
+	column discount_type
+		dataType: string
+		lineageTag: 650bb337-9ac9-4f3f-9adf-e4d94de15283
+		summarizeBy: none
+		sourceColumn: discount_type
+
+	column discount_pct
+		dataType: double
+		lineageTag: cb9c57b7-4e90-45b3-977b-e65d2b8958f1
+		summarizeBy: sum
+		sourceColumn: discount_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e1398ce7-8dab-4c32-91cd-c5033a193366
+		summarizeBy: none
+		sourceColumn: start_date
+
+		variation Variation
+			isDefault
+			relationship: c77dad59-699b-47bb-bc1f-8d4171accba5
+			defaultHierarchy: LocalDateTable_c07a50a3-df83-4c50-955a-1ea84248530d.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column end_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f8dc6a64-a7e8-4e30-a686-90a9c9ab3202
+		summarizeBy: none
+		sourceColumn: end_date
+
+		variation Variation
+			isDefault
+			relationship: 5295dc94-4a53-4880-b51c-93103af436ef
+			defaultHierarchy: LocalDateTable_884b6850-a6d5-4ac6-b6f7-2124ab9882a5.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column applicable_category
+		dataType: string
+		lineageTag: 6126e4ff-2346-4b3a-a4ea-8a8bd13915e9
+		summarizeBy: none
+		sourceColumn: applicable_category
+
+	column min_purchase_inr
+		dataType: decimal
+		lineageTag: bb673ba0-cb31-4b48-9abe-b9a37f40eeeb
+		summarizeBy: sum
+		sourceColumn: min_purchase_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_discounts = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\sjahn\OneDrive\Desktop\data analyst\zara-intelligence\powerbi\ZaraIntelligence_Data.xlsx"), null, true){[Item="dim_discounts", Kind="Sheet"]}[Data],
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"discount_id", type text}, {"campaign_name", type text}, {"discount_type", type text}, {"discount_pct", type number}, {"start_date", type date}, {"end_date", type date}, {"applicable_category", type text}, {"min_purchase_inr", Currency.Type}}, "en-US")
+				in
+				    Typed
+

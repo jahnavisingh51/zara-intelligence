@@ -1,0 +1,291 @@
+{
+  "name": "Zara Intelligence",
+  "dataColors": [
+    "#1A1A1A",
+    "#C9A84C",
+    "#8B7355",
+    "#D4C5A9",
+    "#6B6B6B",
+    "#E8DCC8",
+    "#B5945A",
+    "#4A4A4A",
+    "#F0E6D3",
+    "#7A6A55"
+  ],
+  "good": "#2D6A4F",
+  "neutral": "#C9A84C",
+  "bad": "#9B2226",
+  "maximum": "#1A1A1A",
+  "center": "#D4C5A9",
+  "minimum": "#F5F3EF",
+  "null": "#E5E0D8",
+  "background": "#F5F3EF",
+  "foreground": "#1A1A1A",
+  "tableAccent": "#C9A84C",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "fontFamily": [
+          {
+            "value": "Segoe UI"
+          }
+        ],
+        "fontSize": [
+          {
+            "value": 11
+          }
+        ],
+        "labelColor": [
+          {
+            "color": {
+              "solid": {
+                "color": "#1A1A1A"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "card": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            }
+          }
+        ],
+        "border": [
+          {
+            "color": {
+              "solid": {
+                "color": "#E5E0D8"
+              }
+            },
+            "radius": 6
+          }
+        ],
+        "shadow": [
+          {
+            "enabled": true,
+            "color": {
+              "solid": {
+                "color": "#00000015"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "slicer": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            }
+          }
+        ],
+        "border": [
+          {
+            "color": {
+              "solid": {
+                "color": "#E5E0D8"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "barChart": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            }
+          }
+        ],
+        "gridlineColor": [
+          {
+            "color": {
+              "solid": {
+                "color": "#E5E0D8"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "lineChart": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            }
+          }
+        ],
+        "gridlineColor": [
+          {
+            "color": {
+              "solid": {
+                "color": "#E5E0D8"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            }
+          }
+        ],
+        "gridHorizontalColor": [
+          {
+            "color": {
+              "solid": {
+                "color": "#E5E0D8"
+              }
+            }
+          }
+        ],
+        "headerFontColor": [
+          {
+            "color": {
+              "solid": {
+                "color": "#1A1A1A"
+              }
+            }
+          }
+        ],
+        "headerBackground": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F5F3EF"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "matrix": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            }
+          }
+        ],
+        "gridHorizontalColor": [
+          {
+            "color": {
+              "solid": {
+                "color": "#E5E0D8"
+              }
+            }
+          }
+        ],
+        "rowHeaderFontColor": [
+          {
+            "color": {
+              "solid": {
+                "color": "#1A1A1A"
+              }
+            }
+          }
+        ],
+        "columnHeaderBackground": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F5F3EF"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "donutChart": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "gauge": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            }
+          }
+        ],
+        "fillColor": [
+          {
+            "color": {
+              "solid": {
+                "color": "#C9A84C"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "waterfallChart": {
+      "*": {
+        "sentimentColors": [
+          {
+            "color": {
+              "solid": {
+                "color": "#C9A84C"
+              }
+            }
+          },
+          {
+            "color": {
+              "solid": {
+                "color": "#9B2226"
+              }
+            }
+          },
+          {
+            "color": {
+              "solid": {
+                "color": "#1A1A1A"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

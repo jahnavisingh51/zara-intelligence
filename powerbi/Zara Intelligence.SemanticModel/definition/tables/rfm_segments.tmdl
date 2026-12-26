@@ -1,0 +1,121 @@
+table rfm_segments
+	lineageTag: 7a30bfeb-f943-4207-87cd-00e3bf553afc
+
+	column customer_id
+		dataType: string
+		lineageTag: 8e68e03b-3a82-4120-b1fa-d24fc55eafd9
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column recency_days
+		dataType: int64
+		lineageTag: 147c68ed-aa6e-4337-b795-b4fa6b3f06ba
+		summarizeBy: none
+		sourceColumn: recency_days
+
+	column frequency
+		dataType: int64
+		lineageTag: 7d7285fc-499d-49e6-8255-9c5bfb1ca91a
+		summarizeBy: none
+		sourceColumn: frequency
+
+	column monetary
+		dataType: decimal
+		lineageTag: d690239d-7f80-4e31-af1d-82a399a873dd
+		summarizeBy: none
+		sourceColumn: monetary
+
+	column r_score
+		dataType: int64
+		lineageTag: 23051fd4-ae87-42e7-b954-904ff5fb8545
+		summarizeBy: none
+		sourceColumn: r_score
+
+	column f_score
+		dataType: int64
+		lineageTag: a63d4c97-50f3-4f46-bba6-759c8fee6a2a
+		summarizeBy: none
+		sourceColumn: f_score
+
+	column m_score
+		dataType: int64
+		lineageTag: 95a9b3b5-6a8f-410d-b9b5-6ae7d7078d96
+		summarizeBy: none
+		sourceColumn: m_score
+
+	column rfm_composite
+		dataType: double
+		lineageTag: ce25a355-c7f5-4a10-84f2-705ccf412efa
+		summarizeBy: none
+		sourceColumn: rfm_composite
+
+	column rfm_segment
+		dataType: string
+		lineageTag: 69ee90c8-49bd-4465-af7d-9c15a5f65628
+		summarizeBy: none
+		sourceColumn: rfm_segment
+
+	column cluster
+		dataType: int64
+		lineageTag: 33b6e7b7-f6c9-43ad-a439-a6017bc4693e
+		summarizeBy: none
+		sourceColumn: cluster
+
+	column cluster_label
+		dataType: string
+		lineageTag: 0b6e179a-7fc3-4d49-b470-63c802df5fbb
+		summarizeBy: none
+		sourceColumn: cluster_label
+
+	column customer_segment
+		dataType: string
+		lineageTag: bdb7758d-d1ad-477b-a0e5-e010bc4a67b1
+		summarizeBy: none
+		sourceColumn: customer_segment
+
+	column gender
+		dataType: string
+		lineageTag: e132a96a-b924-4a6c-9e6b-d055619e676c
+		summarizeBy: none
+		sourceColumn: gender
+
+	column age
+		dataType: int64
+		lineageTag: 79ad00ae-44d4-4951-bc39-eafcbc536aad
+		summarizeBy: none
+		sourceColumn: age
+
+	column city
+		dataType: string
+		lineageTag: 87b62ecd-7991-4d37-92aa-cfa49572b150
+		summarizeBy: none
+		sourceColumn: city
+
+	column tier
+		dataType: string
+		lineageTag: 0256d57a-606a-4f0d-8ab5-f006d23d0201
+		summarizeBy: none
+		sourceColumn: tier
+
+	column membership_tier
+		dataType: string
+		lineageTag: 0a3c31a8-1266-4118-8856-41df96c94177
+		summarizeBy: none
+		sourceColumn: membership_tier
+
+	column channel_preference
+		dataType: string
+		lineageTag: f2b11c46-4022-44d3-aa47-7254eff22ef7
+		summarizeBy: none
+		sourceColumn: channel_preference
+
+	partition rfm_segments = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\sjahn\OneDrive\Desktop\data analyst\zara-intelligence\powerbi\ZaraIntelligence_Data.xlsx"), null, true){[Item="rfm_segments", Kind="Sheet"]}[Data],
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"customer_id", type text}, {"recency_days", Int64.Type}, {"frequency", Int64.Type}, {"monetary", Currency.Type}, {"r_score", Int64.Type}, {"f_score", Int64.Type}, {"m_score", Int64.Type}, {"rfm_composite", type number}, {"rfm_segment", type text}, {"cluster", Int64.Type}, {"cluster_label", type text}, {"customer_segment", type text}, {"gender", type text}, {"age", Int64.Type}, {"city", type text}, {"tier", type text}, {"membership_tier", type text}, {"channel_preference", type text}}, "en-US")
+				in
+				    Typed
+

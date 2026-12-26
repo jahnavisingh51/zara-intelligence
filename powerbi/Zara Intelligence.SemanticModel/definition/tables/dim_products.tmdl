@@ -1,0 +1,145 @@
+table dim_products
+	lineageTag: 13d0610f-5474-485b-814a-cb325b4a2778
+
+	measure 'Total Products' = DISTINCTCOUNT(dim_products[product_id])
+		formatString: #,##0
+		displayFolder: Products
+		lineageTag: 1eebaf81-ac41-4fef-9c22-8ba65bf7a5be
+
+	measure 'Average Selling Price' = DIVIDE([Total Revenue], [Total Units Sold])
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Products
+		lineageTag: 6f5457ff-5a5a-4fde-8849-53382275fd23
+
+	column product_id
+		dataType: string
+		lineageTag: 32d64587-e4ed-442a-b85e-da4eddd7433e
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column product_name
+		dataType: string
+		lineageTag: d6cb8752-a88b-41ca-9167-1a01f08a133a
+		summarizeBy: none
+		sourceColumn: product_name
+
+	column category_id
+		dataType: string
+		lineageTag: 7022f065-1a0d-47aa-ae4c-d1806acf58ca
+		summarizeBy: none
+		sourceColumn: category_id
+
+	column subcategory_id
+		dataType: string
+		lineageTag: e86d886e-61b8-4181-82ac-aa0b7dc2f7db
+		summarizeBy: none
+		sourceColumn: subcategory_id
+
+	column category_name
+		dataType: string
+		lineageTag: ee14353d-35f8-481b-8e46-2980a4816928
+		summarizeBy: none
+		sourceColumn: category_name
+
+	column subcategory_name
+		dataType: string
+		lineageTag: 847431ac-810c-481c-a6d0-ff453e888366
+		summarizeBy: none
+		sourceColumn: subcategory_name
+
+	column retail_price_inr
+		dataType: decimal
+		lineageTag: a677751d-7b2a-4b7b-bc24-7602871be330
+		summarizeBy: sum
+		sourceColumn: retail_price_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_price_inr
+		dataType: decimal
+		lineageTag: bad573b8-0878-4c5b-af0d-6b2975438ef8
+		summarizeBy: sum
+		sourceColumn: cost_price_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column gross_margin_pct
+		dataType: double
+		lineageTag: e155b6f4-6813-4892-bc08-7abdd149da73
+		summarizeBy: sum
+		sourceColumn: gross_margin_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column season
+		dataType: string
+		lineageTag: c51de22d-ddd9-42b8-959b-b705e362bb23
+		summarizeBy: none
+		sourceColumn: season
+
+	column product_status
+		dataType: string
+		lineageTag: cb962f02-607c-4fde-b608-6661cfca4641
+		summarizeBy: none
+		sourceColumn: product_status
+
+	column launch_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 36e56f52-cfc1-47ad-9e2c-d8a56517d2a6
+		summarizeBy: none
+		sourceColumn: launch_date
+
+		variation Variation
+			isDefault
+			relationship: f429379f-a48d-474f-b122-feb081c7f6db
+			defaultHierarchy: LocalDateTable_d6a5a2d6-6cc5-4592-85bf-9e45243692d0.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column colours_available
+		dataType: string
+		lineageTag: ceea65d4-7bf7-4106-85fc-96d72cd6e929
+		summarizeBy: none
+		sourceColumn: colours_available
+
+	column sizes_available
+		dataType: string
+		lineageTag: d6ac1546-162b-4e91-ba95-d84c24140979
+		summarizeBy: none
+		sourceColumn: sizes_available
+
+	column is_high_return
+		dataType: int64
+		lineageTag: 689ca223-e609-4485-ac61-491ce482753e
+		summarizeBy: sum
+		sourceColumn: is_high_return
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_stockout_prone
+		dataType: int64
+		lineageTag: 38b1ee2e-37cf-4bcc-bc61-e811a5288ed2
+		summarizeBy: sum
+		sourceColumn: is_stockout_prone
+
+		annotation SummarizationSetBy = Automatic
+
+	column demand_base
+		dataType: int64
+		lineageTag: 2b7afc7d-7239-4bd4-bda3-921dcca63566
+		summarizeBy: sum
+		sourceColumn: demand_base
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_products = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\sjahn\OneDrive\Desktop\data analyst\zara-intelligence\powerbi\ZaraIntelligence_Data.xlsx"), null, true){[Item="dim_products", Kind="Sheet"]}[Data],
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"product_id", type text}, {"product_name", type text}, {"category_id", type text}, {"subcategory_id", type text}, {"category_name", type text}, {"subcategory_name", type text}, {"retail_price_inr", Currency.Type}, {"cost_price_inr", Currency.Type}, {"gross_margin_pct", type number}, {"season", type text}, {"product_status", type text}, {"launch_date", type date}, {"colours_available", type text}, {"sizes_available", type text}, {"is_high_return", Int64.Type}, {"is_stockout_prone", Int64.Type}, {"demand_base", Int64.Type}}, "en-US")
+				in
+				    Typed
+

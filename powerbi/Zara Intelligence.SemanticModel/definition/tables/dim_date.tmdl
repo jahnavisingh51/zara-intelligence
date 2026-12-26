@@ -1,0 +1,149 @@
+table dim_date
+	lineageTag: 4212eecc-4c3c-4208-95d1-4077e2ba535c
+	dataCategory: Time
+
+	column date_id
+		dataType: dateTime
+		isUnique
+		formatString: Long Date
+		lineageTag: 1ef0a13c-ff8a-4108-9866-3b60e4fa5059
+		summarizeBy: none
+		sourceColumn: date_id
+
+		variation Variation
+			isDefault
+			relationship: 08730903-9782-4308-be3f-7408f3c405d4
+			defaultHierarchy: LocalDateTable_173eeda1-8ae2-4736-af3d-425e49ec9c36.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column day_of_week
+		dataType: string
+		lineageTag: 1c765210-8e46-475e-b4c4-3031b1aafb64
+		summarizeBy: none
+		sourceColumn: day_of_week
+		sortByColumn: day_num
+
+	column day_num
+		dataType: int64
+		lineageTag: 36264efb-f7ed-41c4-9dd2-c6798706b50d
+		summarizeBy: sum
+		sourceColumn: day_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_num
+		dataType: int64
+		lineageTag: 5d5dcd2d-c2b1-4597-93a5-d0a691e0d9cc
+		summarizeBy: sum
+		sourceColumn: week_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_num
+		dataType: int64
+		lineageTag: db4d31f4-b4bf-405e-b0e0-5b523d37e31a
+		summarizeBy: sum
+		sourceColumn: month_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 567dfa5b-a0a1-46bd-9afa-879d8265b72b
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_num
+
+	column quarter
+		dataType: int64
+		lineageTag: 22891a86-f9de-4968-8c6d-ea111da7ca7f
+		summarizeBy: sum
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		lineageTag: 589bb25a-0bd1-4fc8-bbb0-8df670e8f132
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: int64
+		lineageTag: b8a57e9b-5248-4199-ac4a-fd7c422f66b6
+		summarizeBy: sum
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_festive_period
+		dataType: int64
+		lineageTag: f119305c-8625-4442-90b8-b522574e68c5
+		summarizeBy: sum
+		sourceColumn: is_festive_period
+
+		annotation SummarizationSetBy = Automatic
+
+	column season_label
+		dataType: string
+		lineageTag: b037d6ea-0070-4cc5-a89a-ede2b52a4362
+		summarizeBy: none
+		sourceColumn: season_label
+
+	column indian_event
+		dataType: string
+		lineageTag: e63311bd-596b-42fc-8ea9-3d4868ff100f
+		summarizeBy: none
+		sourceColumn: indian_event
+
+	column 'Month Start' = DATE(YEAR(dim_date[date_id]), MONTH(dim_date[date_id]), 1)
+		dataType: dateTime
+		formatString: MMM yyyy
+		lineageTag: 5675903c-fe03-4342-b9b8-d363e0b4e88a
+		summarizeBy: none
+
+	column Month-Year = FORMAT(dim_date[date_id], "MMM yyyy", "en-US")
+		dataType: string
+		lineageTag: 72bec8f2-668a-4f58-93ef-c69da6fa2e48
+		summarizeBy: none
+		sortByColumn: 'Month-Year Sort'
+
+	column 'Month-Year Sort' = YEAR(dim_date[date_id]) * 100 + MONTH(dim_date[date_id])
+		dataType: int64
+		lineageTag: b78ea737-f08c-4318-9f03-b7a6b9ba12d5
+		summarizeBy: none
+
+	column Year-Quarter = FORMAT(dim_date[date_id], "yyyy") & " Q" & QUARTER(dim_date[date_id])
+		dataType: string
+		lineageTag: 61cb303f-9a97-4cf7-b408-a1601a243a87
+		summarizeBy: none
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\sjahn\OneDrive\Desktop\data analyst\zara-intelligence\powerbi\ZaraIntelligence_Data.xlsx"), null, true){[Item="dim_date", Kind="Sheet"]}[Data],
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = {{"date_id", type date}, {"day_of_week", type text}, {"day_num", Int64.Type}, {"week_num", Int64.Type}, {"month_num", Int64.Type}, {"month_name", type text}, {"quarter", Int64.Type}, {"year", Int64.Type}, {"is_weekend", Int64.Type}, {"is_festive_period", Int64.Type}, {"season_label", type text}, {"indian_event", type text}},
+				    Typed = Table.TransformColumnTypes(Headers, Types, "en-US"),
+				    Dates = List.Select(List.Dates(#date(2025,1,1), 90, #duration(1,0,0,0)), each _ > List.Max(Typed[date_id])),
+				    Records = List.Transform(Dates, (d) =>
+				        let
+				            weekday = Date.DayOfWeek(d, Day.Monday),
+				            thursday = Date.AddDays(d, 3 - weekday),
+				            month = Date.Month(d),
+				            season = if List.Contains({1,2,11,12}, month) then "Winter" else if List.Contains({3,4}, month) then "Spring" else if month = 5 then "Summer" else if List.Contains({6,7,8}, month) then "Monsoon" else "Autumn"
+				        in
+				            [date_id=d, day_of_week=Date.DayOfWeekName(d,"en-US"), day_num=weekday,
+				             week_num=Number.IntegerDivide(Duration.Days(thursday - Date.StartOfYear(thursday)),7)+1,
+				             month_num=month, month_name=Date.MonthName(d,"en-US"), quarter=Date.QuarterOfYear(d),
+				             year=Date.Year(d), is_weekend=if weekday >= 5 then 1 else 0,
+				             is_festive_period=null, season_label=season, indian_event=null]),
+				    Future = Table.FromRecords(Records, Table.ColumnNames(Typed), MissingField.UseNull),
+				    Combined = Table.TransformColumnTypes(Table.Combine({Typed, Future}), Types, "en-US")
+				in
+				    Combined
+

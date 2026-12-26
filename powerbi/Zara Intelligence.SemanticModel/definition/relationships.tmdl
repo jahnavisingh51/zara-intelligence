@@ -1,0 +1,99 @@
+relationship 08730903-9782-4308-be3f-7408f3c405d4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_date.date_id
+	toColumn: LocalDateTable_173eeda1-8ae2-4736-af3d-425e49ec9c36.Date
+
+relationship f429379f-a48d-474f-b122-feb081c7f6db
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_products.launch_date
+	toColumn: LocalDateTable_d6a5a2d6-6cc5-4592-85bf-9e45243692d0.Date
+
+relationship a9d0ad54-60d3-4103-8a70-1a9fe1ba043a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_customers.registration_date
+	toColumn: LocalDateTable_18518a5a-7eca-4202-85c8-51b23731c824.Date
+
+relationship c0bcf3e7-8bf2-4f91-af24-0a1110b26211
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_stores.opening_date
+	toColumn: LocalDateTable_adf5fcb6-017c-4237-838c-d52b240fa89f.Date
+
+relationship c77dad59-699b-47bb-bc1f-8d4171accba5
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_discounts.start_date
+	toColumn: LocalDateTable_c07a50a3-df83-4c50-955a-1ea84248530d.Date
+
+relationship 5295dc94-4a53-4880-b51c-93103af436ef
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_discounts.end_date
+	toColumn: LocalDateTable_884b6850-a6d5-4ac6-b6f7-2124ab9882a5.Date
+
+relationship 6abdb686-30c4-43ab-9f04-d961eb12b717
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_orders.order_date
+	toColumn: LocalDateTable_bf6074eb-b99c-4345-bf2d-770d2e2a9f6f.Date
+
+relationship fea97f00-a14d-426b-86a5-353b9d5a6b24
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_orders.delivery_date
+	toColumn: LocalDateTable_64d48021-5527-4a8e-be30-a5b6ea16fc31.Date
+
+relationship d155ea95-ee9b-4ef5-b6b1-25c8734db165
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_returns.return_date
+	toColumn: LocalDateTable_683fdd7d-d32c-43b0-bb08-92bca29b1f40.Date
+
+relationship 9a5a74e0-3bd2-4bbe-9d29-6a62913b6905
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_inventory.snapshot_date
+	toColumn: LocalDateTable_e4d5b96d-871f-498e-bbe5-878f8031ade4.Date
+
+relationship Rel_fact_orders_order_date_to_dim_date
+	fromColumn: fact_orders.order_date
+	toColumn: dim_date.date_id
+
+relationship Rel_fact_inventory_snapshot_date_to_dim_date
+	fromColumn: fact_inventory.snapshot_date
+	toColumn: dim_date.date_id
+
+relationship Rel_fact_order_items_product_id_to_dim_products
+	fromColumn: fact_order_items.product_id
+	toColumn: dim_products.product_id
+
+relationship Rel_fact_inventory_product_id_to_dim_products
+	fromColumn: fact_inventory.product_id
+	toColumn: dim_products.product_id
+
+relationship Rel_fact_orders_customer_id_to_dim_customers
+	fromColumn: fact_orders.customer_id
+	toColumn: dim_customers.customer_id
+
+relationship Rel_rfm_segments_customer_id_to_dim_customers
+	fromColumn: rfm_segments.customer_id
+	toColumn: dim_customers.customer_id
+
+relationship Rel_fact_orders_store_id_to_dim_stores
+	fromColumn: fact_orders.store_id
+	toColumn: dim_stores.store_id
+
+relationship Rel_fact_inventory_store_id_to_dim_stores
+	fromColumn: fact_inventory.store_id
+	toColumn: dim_stores.store_id
+
+relationship Rel_fact_order_items_discount_id_to_dim_discounts
+	fromColumn: fact_order_items.discount_id
+	toColumn: dim_discounts.discount_id
+
+relationship Rel_fact_order_items_order_id_to_fact_orders
+	fromColumn: fact_order_items.order_id
+	toColumn: fact_orders.order_id
+
+relationship Rel_fact_returns_order_item_id_to_fact_order_items
+	fromColumn: fact_returns.order_item_id
+	toColumn: fact_order_items.order_item_id
+
+relationship Rel_fact_returns_return_date_to_dim_date
+	isActive: false
+	fromColumn: fact_returns.return_date
+	toColumn: dim_date.date_id
+

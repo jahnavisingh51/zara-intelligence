@@ -1,0 +1,263 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "74da40ac9f5d52b72268",
+  "position": {
+    "x": 20,
+    "y": 498,
+    "z": 34000,
+    "height": 177,
+    "width": 1240,
+    "tabOrder": 34000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "forecast_results"
+                    }
+                  },
+                  "Property": "forecast_month"
+                }
+              },
+              "queryRef": "forecast_results.forecast_month",
+              "nativeQueryRef": "forecast_month"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "forecast_results"
+                    }
+                  },
+                  "Property": "SARIMA Forecast"
+                }
+              },
+              "queryRef": "forecast_results.SARIMA Forecast",
+              "nativeQueryRef": "SARIMA Forecast"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "forecast_results"
+                    }
+                  },
+                  "Property": "ETS Forecast"
+                }
+              },
+              "queryRef": "forecast_results.ETS Forecast",
+              "nativeQueryRef": "ETS Forecast"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "forecast_results"
+                    }
+                  },
+                  "Property": "Recommended Forecast"
+                }
+              },
+              "queryRef": "forecast_results.Recommended Forecast",
+              "nativeQueryRef": "Recommended Forecast"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "forecast_results"
+                    }
+                  },
+                  "Property": "Best Forecast Model"
+                }
+              },
+              "queryRef": "forecast_results.Best Forecast Model",
+              "nativeQueryRef": "Best Forecast Model"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Forecast by month'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1A1A1A'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E5E0D8'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "e2410f1b1b082dd5c2c4",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "forecast_results"
+              }
+            },
+            "Property": "forecast_month"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "e29cc594d42201c6abd9",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "forecast_results"
+              }
+            },
+            "Property": "SARIMA Forecast"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "d8fea6a688b9914dbb54",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "forecast_results"
+              }
+            },
+            "Property": "ETS Forecast"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "6b8445b0d090e9b8b698",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "forecast_results"
+              }
+            },
+            "Property": "Recommended Forecast"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "11e4d9c8db9937c05b0a",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "forecast_results"
+              }
+            },
+            "Property": "Best Forecast Model"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

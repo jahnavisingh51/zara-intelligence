@@ -1,0 +1,35 @@
+# Zara Intelligence — Python dependencies
+# Install: pip install -r requirements.txt
+# Tested on Python 3.11 (Windows)
+
+# Core data processing
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Visualisation
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# Machine learning and statistics
+scikit-learn>=1.3.0
+statsmodels>=0.14.0      # Provides SARIMA and ETS (Holt-Winters)
+
+# Forecasting — Prophet not used
+# Meta Prophet was planned but could not be loaded due to a pydantic/cmdstanpy
+# version conflict on Windows Store Python 3.11. ETS Holt-Winters (statsmodels)
+# is used instead and outperformed SARIMA on all test series.
+
+# Synthetic data generation
+Faker>=19.0.0
+
+# Database connectivity
+mysql-connector-python>=8.1.0
+SQLAlchemy>=2.0.0
+
+# File I/O
+openpyxl>=3.1.0
+
+# Utilities
+tqdm>=4.65.0
+jupyter>=1.0.0
+ipykernel>=6.0.0

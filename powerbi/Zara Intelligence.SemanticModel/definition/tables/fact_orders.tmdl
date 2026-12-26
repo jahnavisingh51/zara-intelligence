@@ -1,0 +1,129 @@
+table fact_orders
+	lineageTag: 7bf3f882-fd60-4289-9823-0bd685515fb5
+
+	measure 'Total Customers' = CALCULATE(COUNTROWS(SUMMARIZE(fact_order_items, fact_orders[customer_id])), KEEPFILTERS(fact_orders[order_status] = "Delivered"))
+		formatString: #,##0
+		displayFolder: Customers
+		lineageTag: 06331d2e-cf91-45c4-b90c-305eabf7e5dd
+
+	measure 'Repeat Customers' =
+			VAR Buyers = CALCULATETABLE(SUMMARIZE(fact_order_items, fact_orders[customer_id]), KEEPFILTERS(fact_orders[order_status] = "Delivered"))
+			VAR BuyerOrderCounts = ADDCOLUMNS(Buyers, "@Orders", CALCULATE([Total Orders]))
+			RETURN COUNTROWS(FILTER(BuyerOrderCounts, [@Orders] >= 2))
+		formatString: #,##0
+		displayFolder: Customers
+		lineageTag: 226f1538-7e24-4a69-b8b5-4496cb2e3364
+
+	measure 'Repeat Purchase Rate %' = DIVIDE([Repeat Customers], [Total Customers])
+		formatString: 0.00%
+		displayFolder: Customers
+		lineageTag: 2f432411-57da-4bea-8399-14a882534b48
+
+	measure 'New Customers' =
+			VAR SelectedDates = VALUES(dim_date[date_id])
+			VAR Buyers = CALCULATETABLE(SUMMARIZE(fact_order_items, fact_orders[customer_id]), KEEPFILTERS(fact_orders[order_status] = "Delivered"))
+			RETURN COUNTROWS(FILTER(Buyers, VAR CustomerKey = fact_orders[customer_id]
+			VAR FirstDeliveredDate = CALCULATE(MIN(fact_orders[order_date]), REMOVEFILTERS(), fact_orders[order_status] = "Delivered", TREATAS({CustomerKey}, fact_orders[customer_id]))
+			RETURN NOT ISBLANK(FirstDeliveredDate) && CONTAINS(SelectedDates, dim_date[date_id], FirstDeliveredDate)))
+		formatString: #,##0
+		displayFolder: Customers
+		lineageTag: d9fee844-d3b1-4475-8b1e-8bfef0578512
+
+	column order_id
+		dataType: string
+		lineageTag: cbafe7a8-72ed-4d6e-97e0-f73a81642f23
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column customer_id
+		dataType: string
+		lineageTag: f759877c-f9b9-4f96-91ce-522f3203f62e
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column store_id
+		dataType: string
+		lineageTag: 42f50d6e-19a0-4604-af06-ec2d37721ef0
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column order_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 15952d85-0901-4f3b-a1c3-2f27df89ad9a
+		summarizeBy: none
+		sourceColumn: order_date
+
+		variation Variation
+			isDefault
+			relationship: 6abdb686-30c4-43ab-9f04-d961eb12b717
+			defaultHierarchy: LocalDateTable_bf6074eb-b99c-4345-bf2d-770d2e2a9f6f.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column channel
+		dataType: string
+		lineageTag: f3e4e54a-0c75-4261-bff5-b844796900f4
+		summarizeBy: none
+		sourceColumn: channel
+
+	column payment_method
+		dataType: string
+		lineageTag: 4adf7131-b370-4b73-8ced-152dd2b5e7e1
+		summarizeBy: none
+		sourceColumn: payment_method
+
+	column order_status
+		dataType: string
+		lineageTag: 1aad3d5a-d50b-4631-8d9b-fcebc7bd661d
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column subtotal_inr
+		dataType: decimal
+		lineageTag: f07bc51e-3f36-431b-9525-de158a3fb6c8
+		summarizeBy: sum
+		sourceColumn: subtotal_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_amount_inr
+		dataType: decimal
+		lineageTag: 61b367d2-fcd9-4fab-8d80-3b347eea931b
+		summarizeBy: sum
+		sourceColumn: discount_amount_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column final_amount_inr
+		dataType: decimal
+		lineageTag: d1c96442-36c1-456a-b6d4-d94e684d9400
+		summarizeBy: sum
+		sourceColumn: final_amount_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 2c70a030-10fc-4910-b0ec-3bf5239b5f2f
+		summarizeBy: none
+		sourceColumn: delivery_date
+
+		variation Variation
+			isDefault
+			relationship: fea97f00-a14d-426b-86a5-353b9d5a6b24
+			defaultHierarchy: LocalDateTable_64d48021-5527-4a8e-be30-a5b6ea16fc31.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition fact_orders = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\sjahn\OneDrive\Desktop\data analyst\zara-intelligence\powerbi\ZaraIntelligence_Data.xlsx"), null, true){[Item="fact_orders", Kind="Sheet"]}[Data],
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"order_id", type text}, {"customer_id", type text}, {"store_id", type text}, {"order_date", type date}, {"channel", type text}, {"payment_method", type text}, {"order_status", type text}, {"subtotal_inr", Currency.Type}, {"discount_amount_inr", Currency.Type}, {"final_amount_inr", Currency.Type}, {"delivery_date", type date}}, "en-US")
+				in
+				    Typed
+

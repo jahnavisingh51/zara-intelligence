@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Data files — regenerate with generate_data.py
+data/raw/*.csv
+data/processed/*.csv
+!data/docs/
+
+# Power BI local caches and build artifacts
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
+powerbi/*.pbix
+
+# pbidriver tool artifacts (not part of the project)
+pbidriver_shots/
+.zara-build-*/
+.zara-original-snapshot-*/
+.zara-review-snapshot-*/
+
+# Large Excel export — regenerate with src/export_for_powerbi.py
+powerbi/ZaraIntelligence_Data.xlsx
+
+# Environment and secrets
+.env
+*.env
+MYSQL_PASSWORD
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Tool configuration (not project files)
+.codex/
+.kiro/

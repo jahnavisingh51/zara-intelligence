@@ -1,0 +1,102 @@
+table fact_returns
+	lineageTag: 3859e7e6-14b1-47f0-9cfe-9d7d05b038d3
+
+	measure 'Returned Order Items' = CALCULATE(DISTINCTCOUNT(fact_returns[order_item_id]), KEEPFILTERS(fact_orders[order_status] = "Delivered"))
+		formatString: #,##0
+		displayFolder: Returns
+		lineageTag: 110cc025-0910-4187-b115-f3f2a9a0cbc2
+
+	measure 'Return Rate %' =
+			VAR DeliveredItems = CALCULATE(DISTINCTCOUNT(fact_order_items[order_item_id]), KEEPFILTERS(fact_orders[order_status] = "Delivered"))
+			RETURN DIVIDE([Returned Order Items], DeliveredItems)
+		formatString: 0.00%
+		displayFolder: Returns
+		lineageTag: 8a5611c3-685e-4721-a768-0a47c4ea2da0
+
+	measure 'Total Refund Amount' = CALCULATE(SUM(fact_returns[refund_amount_inr]), KEEPFILTERS(fact_orders[order_status] = "Delivered"))
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Returns
+		lineageTag: 55b12251-9dcb-4254-be50-9d5472e45611
+
+	column return_id
+		dataType: string
+		lineageTag: 6b1e4bfc-e521-4d41-acd8-6a4b239addfc
+		summarizeBy: none
+		sourceColumn: return_id
+
+	column order_item_id
+		dataType: string
+		lineageTag: 06f66ca9-897e-4875-819e-65324e47d07c
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+	column order_id
+		dataType: string
+		lineageTag: f035358b-c8da-4b8e-9c0f-ed2a7dcce34c
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column product_id
+		dataType: string
+		lineageTag: cd072981-a542-496c-9819-a02d0f90b81e
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column customer_id
+		dataType: string
+		lineageTag: d53bf9b3-97fc-4336-a3bb-a5d37a22359c
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column return_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c6deb5c2-d5e8-4ef4-a2b0-4d2dd858b5b4
+		summarizeBy: none
+		sourceColumn: return_date
+
+		variation Variation
+			isDefault
+			relationship: d155ea95-ee9b-4ef5-b6b1-25c8734db165
+			defaultHierarchy: LocalDateTable_683fdd7d-d32c-43b0-bb08-92bca29b1f40.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column return_reason
+		dataType: string
+		lineageTag: 2ecbe93e-eb82-45db-87c4-b9c06f42589e
+		summarizeBy: none
+		sourceColumn: return_reason
+
+	column return_resolution
+		dataType: string
+		lineageTag: 8c905144-ace2-460e-884e-3898c010e434
+		summarizeBy: none
+		sourceColumn: return_resolution
+
+	column refund_amount_inr
+		dataType: decimal
+		lineageTag: 679bc87d-d5d3-47b9-a0c8-e26fba0d5155
+		summarizeBy: sum
+		sourceColumn: refund_amount_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity_returned
+		dataType: int64
+		lineageTag: be55666c-52b5-4aa4-867b-273e65a461df
+		summarizeBy: sum
+		sourceColumn: quantity_returned
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_returns = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\sjahn\OneDrive\Desktop\data analyst\zara-intelligence\powerbi\ZaraIntelligence_Data.xlsx"), null, true){[Item="fact_returns", Kind="Sheet"]}[Data],
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"return_id", type text}, {"order_item_id", type text}, {"order_id", type text}, {"product_id", type text}, {"customer_id", type text}, {"return_date", type date}, {"return_reason", type text}, {"return_resolution", type text}, {"refund_amount_inr", Currency.Type}, {"quantity_returned", Int64.Type}}, "en-US")
+				in
+				    Typed
+

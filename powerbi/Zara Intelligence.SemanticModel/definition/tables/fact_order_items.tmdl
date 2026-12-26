@@ -1,0 +1,156 @@
+table fact_order_items
+	lineageTag: 9529ec77-0dad-4d18-a319-4aca079dd213
+
+	measure 'Total Revenue' = CALCULATE(SUM(fact_order_items[line_total_inr]), KEEPFILTERS(fact_orders[order_status] = "Delivered"))
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Sales
+		lineageTag: 4039045c-e221-484a-996b-4a991c960d61
+
+	measure 'Total Orders' = CALCULATE(DISTINCTCOUNT(fact_order_items[order_id]), KEEPFILTERS(fact_orders[order_status] = "Delivered"))
+		formatString: #,##0
+		displayFolder: Sales
+		lineageTag: b78bda5a-1314-4ac8-b21e-381ab52b85c5
+
+	measure 'Total Units Sold' = CALCULATE(SUM(fact_order_items[quantity]), KEEPFILTERS(fact_orders[order_status] = "Delivered"))
+		formatString: #,##0
+		displayFolder: Sales
+		lineageTag: 33224cf9-8a8b-417a-ad62-42f085918032
+
+	measure 'Average Order Value (AOV)' = DIVIDE([Total Revenue], [Total Orders])
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Sales
+		lineageTag: 198768c5-0872-4bc0-9e3a-b3b726a5fa8b
+
+	measure 'Total Discounts' = CALCULATE(SUMX(fact_order_items, fact_order_items[unit_price_inr] * fact_order_items[quantity] - fact_order_items[line_total_inr]), KEEPFILTERS(fact_orders[order_status] = "Delivered"))
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Sales
+		lineageTag: e2704a5d-64dc-479d-aeb4-a32dba77586c
+
+	measure 'Cost of Goods Sold (COGS)' = CALCULATE(SUMX(fact_order_items, fact_order_items[cost_price_inr] * fact_order_items[quantity]), KEEPFILTERS(fact_orders[order_status] = "Delivered"))
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Sales
+		lineageTag: 8aaf55e8-cb13-42a6-b029-98e296a03a3b
+
+	measure 'Gross Profit' = CALCULATE(SUM(fact_order_items[gross_profit_inr]), KEEPFILTERS(fact_orders[order_status] = "Delivered"))
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Sales
+		lineageTag: b46fd7b0-7bc3-458c-8d00-0e39efe1fb78
+
+	measure 'Gross Margin %' = DIVIDE([Gross Profit], [Total Revenue])
+		formatString: 0.00%
+		displayFolder: Sales
+		lineageTag: 9a40c41b-ca6e-432a-8534-8508f8ef793f
+
+	measure 'Previous Year Revenue' = CALCULATE([Total Revenue], SAMEPERIODLASTYEAR(dim_date[date_id]))
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Growth
+		lineageTag: 9efce336-545b-4e48-917d-1e5f69ae986d
+
+	measure 'YoY Revenue Growth %' =
+			VAR CurrentRevenue = [Total Revenue]
+			VAR PriorRevenue = [Previous Year Revenue]
+			RETURN IF(ISBLANK(CurrentRevenue) || ISBLANK(PriorRevenue) || PriorRevenue = 0, BLANK(), DIVIDE(CurrentRevenue - PriorRevenue, PriorRevenue))
+		formatString: 0.00%
+		displayFolder: Growth
+		lineageTag: 42ebc6e5-b2e4-4020-b550-a5c4c0c273df
+
+	/// Year-over-year growth for the latest year with delivered revenue in the selected date context.
+	measure 'Executive YoY Growth %' = VAR LatestYear = MAXX(FILTER(VALUES(dim_date[year]), NOT ISBLANK(CALCULATE([Total Revenue]))), dim_date[year]) RETURN IF(NOT ISBLANK(LatestYear), CALCULATE([YoY Revenue Growth %], KEEPFILTERS(dim_date[year] = LatestYear)))
+		formatString: 0.0%
+		displayFolder: Growth
+		lineageTag: 2d62535f-2c7d-4ca3-9eb5-5205d2aef032
+
+	/// Delivered revenue expressed in Indian lakhs (₹100,000).
+	measure 'Revenue (₹ lakh)' = DIVIDE([Total Revenue], 100000)
+		formatString: """₹""#,##0.0""L"""
+		displayFolder: Display
+		lineageTag: 7435594e-21dd-46fd-af3d-4be55c97364a
+
+	column order_item_id
+		dataType: string
+		lineageTag: 44762213-65e0-4bd4-8e7f-e1c2cd4d0951
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+	column order_id
+		dataType: string
+		lineageTag: b2a8dd49-79ef-4efe-9fc4-8fc44197bdb2
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column product_id
+		dataType: string
+		lineageTag: 5c1a4610-936a-440f-90cd-de2f2856db92
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column quantity
+		dataType: int64
+		lineageTag: 31000bf3-a880-45c0-97b4-3a60efcad2d5
+		summarizeBy: none
+		sourceColumn: quantity
+
+	column unit_price_inr
+		dataType: decimal
+		lineageTag: 29e161eb-907c-4aef-9f05-c32df1e83e6e
+		summarizeBy: none
+		sourceColumn: unit_price_inr
+
+	column discount_id
+		dataType: string
+		lineageTag: 65801ca7-2bc7-42d0-8de8-4442e7adc1d2
+		summarizeBy: none
+		sourceColumn: discount_id
+
+	column discount_pct
+		dataType: double
+		lineageTag: 7fce13ee-8798-4ea6-8a4e-511baf51181d
+		summarizeBy: none
+		sourceColumn: discount_pct
+
+	column discounted_price_inr
+		dataType: decimal
+		lineageTag: aa5bd715-3aec-404f-a7f6-682254a313be
+		summarizeBy: none
+		sourceColumn: discounted_price_inr
+
+	column line_total_inr
+		dataType: decimal
+		lineageTag: 5b796cc4-f6ac-4695-b8dd-1431129d8349
+		summarizeBy: none
+		sourceColumn: line_total_inr
+
+	column cost_price_inr
+		dataType: decimal
+		lineageTag: a984bb1a-d0c8-4e53-8dc2-7f38015c31de
+		summarizeBy: none
+		sourceColumn: cost_price_inr
+
+	column gross_profit_inr
+		dataType: decimal
+		lineageTag: e2073620-5663-42a2-ac35-42c84a51bbd6
+		summarizeBy: none
+		sourceColumn: gross_profit_inr
+
+	column colour
+		dataType: string
+		lineageTag: 5ced2bff-6954-4c38-b511-06adcc755455
+		summarizeBy: none
+		sourceColumn: colour
+
+	column size
+		dataType: string
+		lineageTag: c32ce894-717c-44b6-a229-8d47cf98b4ab
+		summarizeBy: none
+		sourceColumn: size
+
+	partition fact_order_items = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\sjahn\OneDrive\Desktop\data analyst\zara-intelligence\powerbi\ZaraIntelligence_Data.xlsx"), null, true){[Item="fact_order_items", Kind="Sheet"]}[Data],
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"order_item_id", type text}, {"order_id", type text}, {"product_id", type text}, {"quantity", Int64.Type}, {"unit_price_inr", Currency.Type}, {"discount_id", type text}, {"discount_pct", type number}, {"discounted_price_inr", Currency.Type}, {"line_total_inr", Currency.Type}, {"cost_price_inr", Currency.Type}, {"gross_profit_inr", Currency.Type}, {"colour", type text}, {"size", type text}}, "en-US")
+				in
+				    Typed
+

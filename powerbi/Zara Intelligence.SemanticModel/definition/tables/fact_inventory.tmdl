@@ -1,0 +1,119 @@
+table fact_inventory
+	lineageTag: 373d91b2-67fc-470f-a5f8-8aab43d2040a
+
+	measure 'Latest Closing Stock' =
+			VAR LatestSnapshot = MAX(fact_inventory[snapshot_date])
+			RETURN IF(NOT ISBLANK(LatestSnapshot), CALCULATE(SUM(fact_inventory[closing_stock]), KEEPFILTERS(fact_inventory[snapshot_date] = LatestSnapshot)))
+		formatString: #,##0
+		displayFolder: Inventory
+		lineageTag: e0e4248d-7a46-4ded-b406-245d1fb6e139
+
+	measure 'Stockout Rate %' =
+			VAR LatestSnapshot = MAX(fact_inventory[snapshot_date])
+			RETURN IF(NOT ISBLANK(LatestSnapshot), CALCULATE(DIVIDE(SUM(fact_inventory[is_stockout]), COUNTROWS(fact_inventory)), KEEPFILTERS(fact_inventory[snapshot_date] = LatestSnapshot)))
+		formatString: 0.00%
+		displayFolder: Inventory
+		lineageTag: cf410aa6-4d87-4958-b2a0-30b6be53b516
+
+	measure 'Average Weeks of Supply' =
+			VAR LatestSnapshot = MAX(fact_inventory[snapshot_date])
+			RETURN IF(NOT ISBLANK(LatestSnapshot), CALCULATE(AVERAGE(fact_inventory[weeks_of_supply]), KEEPFILTERS(fact_inventory[snapshot_date] = LatestSnapshot)))
+		formatString: #,##0.00
+		displayFolder: Inventory
+		lineageTag: f88480f2-9fb8-409b-8024-e9e0fa6159b2
+
+	column inventory_id
+		dataType: string
+		lineageTag: 530cb21f-33ab-4d9d-b3e9-75f10ef54737
+		summarizeBy: none
+		sourceColumn: inventory_id
+
+	column product_id
+		dataType: string
+		lineageTag: db07e1c0-6043-4661-98f5-86a95740baa1
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column store_id
+		dataType: string
+		lineageTag: 3736ceb2-d624-416a-9b8a-e05cad4a6ebd
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 731f809b-66b2-4821-a298-690997cf0f81
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		variation Variation
+			isDefault
+			relationship: 9a5a74e0-3bd2-4bbe-9d29-6a62913b6905
+			defaultHierarchy: LocalDateTable_e4d5b96d-871f-498e-bbe5-878f8031ade4.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column opening_stock
+		dataType: int64
+		lineageTag: 2e380704-b77e-4063-b3aa-64b37be20837
+		summarizeBy: sum
+		sourceColumn: opening_stock
+
+		annotation SummarizationSetBy = Automatic
+
+	column units_sold
+		dataType: int64
+		lineageTag: 763902e2-d80b-4c7f-8352-618fec1462f6
+		summarizeBy: sum
+		sourceColumn: units_sold
+
+		annotation SummarizationSetBy = Automatic
+
+	column units_restocked
+		dataType: int64
+		lineageTag: c5e10cf9-d30a-4924-a347-b2ba5bc5af50
+		summarizeBy: sum
+		sourceColumn: units_restocked
+
+		annotation SummarizationSetBy = Automatic
+
+	column closing_stock
+		dataType: int64
+		lineageTag: 11960d08-69df-4cd2-9131-28d981777d28
+		summarizeBy: sum
+		sourceColumn: closing_stock
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_stockout
+		dataType: int64
+		lineageTag: bc367b54-1c91-4096-b072-d0e55435ec01
+		summarizeBy: sum
+		sourceColumn: is_stockout
+
+		annotation SummarizationSetBy = Automatic
+
+	column weeks_of_supply
+		dataType: double
+		lineageTag: 3a30e796-7966-4da1-9cac-99746455ca91
+		summarizeBy: sum
+		sourceColumn: weeks_of_supply
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'WOS Band' = SWITCH(TRUE(), ISBLANK(fact_inventory[weeks_of_supply]), "Unknown", fact_inventory[weeks_of_supply] <= 8, "01 · ≤ 8 weeks", fact_inventory[weeks_of_supply] <= 52, "02 · > 8–52 weeks", fact_inventory[weeks_of_supply] <= 260, "03 · > 52–260 weeks", "04 · > 260 weeks")
+		dataType: string
+		lineageTag: 7992f03f-d3df-4002-85bd-737a0b0830cc
+		summarizeBy: none
+
+	partition fact_inventory = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\sjahn\OneDrive\Desktop\data analyst\zara-intelligence\data\raw\inventory.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"inventory_id", type text}, {"product_id", type text}, {"store_id", type text}, {"snapshot_date", type date}, {"opening_stock", Int64.Type}, {"units_sold", Int64.Type}, {"units_restocked", Int64.Type}, {"closing_stock", Int64.Type}, {"is_stockout", Int64.Type}, {"weeks_of_supply", type number}}, "en-US")
+				in
+				    Typed
+

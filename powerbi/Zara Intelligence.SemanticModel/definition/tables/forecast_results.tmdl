@@ -1,0 +1,123 @@
+table forecast_results
+	lineageTag: 62c840f4-b669-491a-b039-2f112769a896
+
+	measure 'Top 5 Store Revenue' = VAR R = RANKX(ALLSELECTED(dim_stores), [Total Revenue], , DESC, DENSE) RETURN IF(R <= 5, [Total Revenue])
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Dashboard
+		lineageTag: c0adb780-e260-47e5-9a14-70fc839cb055
+
+	measure 'Top 20 Product Revenue' = VAR R = RANKX(ALLSELECTED(dim_products), [Total Revenue], , DESC, DENSE) RETURN IF(R <= 20, [Total Revenue])
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Dashboard
+		lineageTag: 9bac3dd4-f5c9-4f4f-995b-e91703bfc7ee
+
+	measure 'High Return Rate Top 10' = VAR R = RANKX(ALLSELECTED(dim_products), [Return Rate %], , DESC, DENSE) RETURN IF(R <= 10 && [Return Rate %] > 0, [Return Rate %])
+		formatString: 0.00%
+		displayFolder: Dashboard
+		lineageTag: 0d6818c7-4cfe-4f66-aeb6-b5ac339e8455
+
+	measure 'Full-price Revenue' = CALCULATE([Total Revenue], KEEPFILTERS(fact_order_items[discount_pct] = 0))
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Dashboard
+		lineageTag: eee12f77-c478-4b5c-a22f-2166d626cd0e
+
+	measure 'Discounted Revenue' = CALCULATE([Total Revenue], KEEPFILTERS(fact_order_items[discount_pct] > 0))
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Dashboard
+		lineageTag: e20b0929-b300-4f69-b1b2-99c73d7820e6
+
+	measure 'Excess Closing Stock' = IF([Average Weeks of Supply] > 8, [Latest Closing Stock])
+		formatString: #,##0
+		displayFolder: Dashboard
+		lineageTag: 0e6f2bfd-1be4-4610-89f7-b977189fd2af
+
+	measure 'SARIMA Forecast' = VAR T = SELECTEDVALUE(forecast_results[target], "Total Revenue") VAR M = SELECTCOLUMNS(VALUES(dim_date[Month Start]), "Month", FORMAT(dim_date[Month Start], "yyyy-MM")) RETURN CALCULATE(SUM(forecast_results[sarima_forecast]), KEEPFILTERS(forecast_results[target] = T), KEEPFILTERS(TREATAS(M, forecast_results[forecast_month])))
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Forecast
+		lineageTag: 0c0e9818-70ad-4dd1-8cdb-9a3a79c5d04c
+
+	measure 'ETS Forecast' = VAR T = SELECTEDVALUE(forecast_results[target], "Total Revenue") VAR M = SELECTCOLUMNS(VALUES(dim_date[Month Start]), "Month", FORMAT(dim_date[Month Start], "yyyy-MM")) RETURN CALCULATE(SUM(forecast_results[prophet_forecast]), KEEPFILTERS(forecast_results[target] = T), KEEPFILTERS(TREATAS(M, forecast_results[forecast_month])))
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Forecast
+		lineageTag: b17e8fc7-69c2-425a-97ef-34c3642d17dd
+
+	measure 'Recommended Forecast' = VAR T = SELECTEDVALUE(forecast_results[target], "Total Revenue") VAR M = SELECTCOLUMNS(VALUES(dim_date[Month Start]), "Month", FORMAT(dim_date[Month Start], "yyyy-MM")) RETURN CALCULATE(SUM(forecast_results[recommended_forecast]), KEEPFILTERS(forecast_results[target] = T), KEEPFILTERS(TREATAS(M, forecast_results[forecast_month])))
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Forecast
+		lineageTag: 1ec3c2b9-69e0-4f30-bd7e-353b0412fbb2
+
+	measure 'Forecast Actual Revenue' = VAR T = SELECTEDVALUE(forecast_results[target], "Total Revenue") RETURN SWITCH(T, "Total Revenue", [Total Revenue], "Women's Clothing", CALCULATE([Total Revenue], KEEPFILTERS(dim_products[category_name] = "Women's Clothing")), "Men's Clothing", CALCULATE([Total Revenue], KEEPFILTERS(dim_products[category_name] = "Men's Clothing")), "Accessories", CALCULATE([Total Revenue], KEEPFILTERS(dim_products[category_name] = "Accessories")), BLANK())
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Forecast
+		lineageTag: 85261342-7d09-4b2e-8ae0-141bea13a390
+
+	measure 'Best Forecast Model' = VAR T = SELECTEDVALUE(forecast_results[target], "Total Revenue") RETURN CALCULATE(SELECTEDVALUE(forecast_results[winner_model]), KEEPFILTERS(forecast_results[target] = T))
+		displayFolder: Forecast
+		lineageTag: 6a7e013a-971f-4e3f-809a-b65c2d5c3294
+
+	measure 'Evaluation MAE' = VAR T = SELECTEDVALUE(forecast_results[target], "Total Revenue") RETURN CALCULATE(SELECTEDVALUE(model_evaluation[MAE]), TREATAS({T}, model_evaluation[target]))
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Forecast
+		lineageTag: d5085428-09f3-4ecc-97c8-0bdd147f7fcc
+
+	measure 'Evaluation RMSE' = VAR T = SELECTEDVALUE(forecast_results[target], "Total Revenue") RETURN CALCULATE(SELECTEDVALUE(model_evaluation[RMSE]), TREATAS({T}, model_evaluation[target]))
+		formatString: "₹"#,##0.00;("₹"#,##0.00);"₹"0.00
+		displayFolder: Forecast
+		lineageTag: cc82f1da-3784-4b33-9930-3b28f4d9b14d
+
+	measure 'Evaluation MAPE' = VAR T = SELECTEDVALUE(forecast_results[target], "Total Revenue") RETURN DIVIDE(CALCULATE(SELECTEDVALUE(model_evaluation[MAPE]), TREATAS({T}, model_evaluation[target])), 100)
+		formatString: 0.00%
+		displayFolder: Forecast
+		lineageTag: 7c3bd0c2-226b-4f44-b4d7-2b62897f68b6
+
+	measure 'Latest Snapshot Records' = VAR D = CALCULATE(MAX(fact_inventory[snapshot_date]), REMOVEFILTERS(fact_inventory[WOS Band])) RETURN CALCULATE(COUNTROWS(fact_inventory), fact_inventory[snapshot_date] = D)
+		formatString: #,##0
+		displayFolder: Inventory
+		lineageTag: ec1581ae-a914-4d83-8bce-c40a9cc2ee89
+
+	column target
+		dataType: string
+		lineageTag: 831f8662-08b9-427d-ad36-bd874e59c2d3
+		summarizeBy: none
+		sourceColumn: target
+
+	column forecast_month
+		dataType: string
+		lineageTag: 56be4cf0-767b-4f0b-8a0c-7498445f07f4
+		summarizeBy: none
+		sourceColumn: forecast_month
+
+	column sarima_forecast
+		dataType: decimal
+		lineageTag: 4901b0b1-f8fd-4459-b13e-82aa139e949c
+		summarizeBy: none
+		sourceColumn: sarima_forecast
+
+	column prophet_forecast
+		dataType: decimal
+		lineageTag: dd14519b-dffd-46fb-a800-54e2912ea7a4
+		summarizeBy: none
+		sourceColumn: prophet_forecast
+
+	column winner_model
+		dataType: string
+		lineageTag: 18ff4795-c3fa-456a-8e97-fd24c9afb44c
+		summarizeBy: none
+		sourceColumn: winner_model
+
+	column recommended_forecast
+		dataType: decimal
+		lineageTag: 2093e5a8-4039-4a09-8b3d-fc75524b908b
+		summarizeBy: none
+		sourceColumn: recommended_forecast
+
+	partition forecast_results = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\sjahn\OneDrive\Desktop\data analyst\zara-intelligence\powerbi\ZaraIntelligence_Data.xlsx"), null, true){[Item="forecast_results", Kind="Sheet"]}[Data],
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"target", type text}, {"forecast_month", type text}, {"sarima_forecast", Currency.Type}, {"prophet_forecast", Currency.Type}, {"winner_model", type text}, {"recommended_forecast", Currency.Type}}, "en-US")
+				in
+				    Typed
+

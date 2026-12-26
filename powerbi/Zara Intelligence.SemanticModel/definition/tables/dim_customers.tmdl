@@ -1,0 +1,89 @@
+table dim_customers
+	lineageTag: 66af309d-5ac0-4c12-8560-9e5df46f09c2
+
+	column customer_id
+		dataType: string
+		lineageTag: 9a4706d1-9f4a-46bd-a923-18f9b76c06d5
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column gender
+		dataType: string
+		lineageTag: 4926967f-a3cf-475f-add7-b2a2af28ebc8
+		summarizeBy: none
+		sourceColumn: gender
+
+	column age
+		dataType: int64
+		lineageTag: 1c7e59bb-b4c8-46c4-847f-71b0372555bf
+		summarizeBy: sum
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 6e3ce5a1-962d-4cde-8cbb-bbe115739a69
+		summarizeBy: none
+		sourceColumn: city
+
+	column state
+		dataType: string
+		lineageTag: 84f107e0-3d3e-4883-abfc-7e5b7841d958
+		summarizeBy: none
+		sourceColumn: state
+
+	column tier
+		dataType: string
+		lineageTag: a160c2c5-e738-403d-85e0-5fd3b84c5097
+		summarizeBy: none
+		sourceColumn: tier
+
+	column registration_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4eaca60e-7e8b-42c4-bfd5-c8e67c099628
+		summarizeBy: none
+		sourceColumn: registration_date
+
+		variation Variation
+			isDefault
+			relationship: a9d0ad54-60d3-4103-8a70-1a9fe1ba043a
+			defaultHierarchy: LocalDateTable_18518a5a-7eca-4202-85c8-51b23731c824.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column channel_preference
+		dataType: string
+		lineageTag: 87b68ef4-cb5e-42c2-9068-ef034253b19d
+		summarizeBy: none
+		sourceColumn: channel_preference
+
+	column customer_segment
+		dataType: string
+		lineageTag: a49f718e-d407-4b46-9ac4-5c3ea544c64b
+		summarizeBy: none
+		sourceColumn: customer_segment
+
+	column membership_tier
+		dataType: string
+		lineageTag: 41448f03-9c73-4ae3-a29a-84b8181c984b
+		summarizeBy: none
+		sourceColumn: membership_tier
+
+	column 'Age Band' = VAR LowerAge = INT(dim_customers[age] / 5) * 5 RETURN IF(NOT ISBLANK(dim_customers[age]), FORMAT(LowerAge,"0") & "–" & FORMAT(LowerAge + 4,"0"))
+		dataType: string
+		lineageTag: c25a05c2-59c3-4710-8a08-91bfd60a2044
+		summarizeBy: none
+
+	partition dim_customers = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\sjahn\OneDrive\Desktop\data analyst\zara-intelligence\powerbi\ZaraIntelligence_Data.xlsx"), null, true){[Item="dim_customers", Kind="Sheet"]}[Data],
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Privacy = Table.RemoveColumns(Headers, {"full_name", "email", "phone"}),
+				    Typed = Table.TransformColumnTypes(Privacy, {{"customer_id", type text}, {"gender", type text}, {"age", Int64.Type}, {"city", type text}, {"state", type text}, {"tier", type text}, {"registration_date", type date}, {"channel_preference", type text}, {"customer_segment", type text}, {"membership_tier", type text}}, "en-US")
+				in
+				    Typed
+

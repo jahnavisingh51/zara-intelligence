@@ -1,0 +1,114 @@
+table dim_stores
+	lineageTag: fbf95d7c-5bae-4d49-8170-54015fad9a36
+
+	column store_id
+		dataType: string
+		lineageTag: 1f8311f3-3e2a-4702-bac7-3629dbe2e0b4
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column store_name
+		dataType: string
+		lineageTag: a4219988-6ff3-44ae-9716-105a9a574342
+		summarizeBy: none
+		sourceColumn: store_name
+
+	column city
+		dataType: string
+		lineageTag: 2fcf0a0b-4266-426a-960c-eb86e0aada8b
+		summarizeBy: none
+		sourceColumn: city
+
+	column state
+		dataType: string
+		lineageTag: f4237a7d-671d-4de5-91ca-6bf8d52f3456
+		summarizeBy: none
+		sourceColumn: state
+
+	column city_tier
+		dataType: string
+		lineageTag: 44eeabb5-fbb5-4046-814d-9fb4c901c6d4
+		summarizeBy: none
+		sourceColumn: city_tier
+
+	column store_type
+		dataType: string
+		lineageTag: c8321a58-28ff-47f0-8e6b-51598ce003b1
+		summarizeBy: none
+		sourceColumn: store_type
+
+	column store_size
+		dataType: string
+		lineageTag: e9ec2205-f240-4bc7-8adc-3200a020cd66
+		summarizeBy: none
+		sourceColumn: store_size
+
+	column area_sqft
+		dataType: int64
+		lineageTag: b135e187-2865-41f8-8783-1609aa466dfe
+		summarizeBy: sum
+		sourceColumn: area_sqft
+
+		annotation SummarizationSetBy = Automatic
+
+	column opening_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 02382969-09cc-46ad-85a6-c1acb1e734d0
+		summarizeBy: none
+		sourceColumn: opening_date
+
+		variation Variation
+			isDefault
+			relationship: c0bcf3e7-8bf2-4f91-af24-0a1110b26211
+			defaultHierarchy: LocalDateTable_adf5fcb6-017c-4237-838c-d52b240fa89f.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column is_simulated
+		dataType: int64
+		lineageTag: ee02ea38-b0cb-4358-944b-70fe35670f4d
+		summarizeBy: sum
+		sourceColumn: is_simulated
+
+		annotation SummarizationSetBy = Automatic
+
+	column revenue_weight
+		dataType: double
+		lineageTag: 105c78a4-21bf-4c7e-9762-c4b976ffd042
+		summarizeBy: sum
+		sourceColumn: revenue_weight
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitude
+		dataType: double
+		lineageTag: 818be0f9-5c84-43eb-9604-f751f865e2f4
+		summarizeBy: sum
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = Automatic
+
+	column longitude
+		dataType: double
+		lineageTag: a8acd5d9-316a-4133-b3df-becd68caa744
+		summarizeBy: sum
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Store Display Name' = SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(dim_stores[store_name], "Zara ", ""), " [SIMULATED]", ""), " Mall", ""), " Shopping Centre", "")
+		dataType: string
+		lineageTag: 84079778-56cc-4044-9e41-a1a4ef3e1306
+		summarizeBy: none
+
+	partition dim_stores = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\sjahn\OneDrive\Desktop\data analyst\zara-intelligence\powerbi\ZaraIntelligence_Data.xlsx"), null, true){[Item="dim_stores", Kind="Sheet"]}[Data],
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"store_id", type text}, {"store_name", type text}, {"city", type text}, {"state", type text}, {"city_tier", type text}, {"store_type", type text}, {"store_size", type text}, {"area_sqft", Int64.Type}, {"opening_date", type date}, {"is_simulated", Int64.Type}, {"revenue_weight", type number}, {"latitude", type number}, {"longitude", type number}}, "en-US")
+				in
+				    Typed
+
